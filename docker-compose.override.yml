@@ -9,7 +9,7 @@ services:
   # ── Backend : ports + debug JVM ─────────────────────────
   backend:
     ports:
-      - "8080:8080"   # API REST
+      - "8081:8080"   # API REST
       - "5005:5005"   # Remote debug (IntelliJ / VSCode)
     environment:
       SPRING_PROFILES_ACTIVE: dev

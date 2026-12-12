@@ -60,7 +60,7 @@ Ce projet suit la spécification [Conventional Commits](https://www.conventional
 feat(fil): ajouter le défilement infini sur la liste des articles
 fix(auth): gérer correctement l'expiration du token JWT
 docs(readme): mettre à jour les instructions de démarrage
-chore(deps): mettre à jour spring-boot vers la version 3.3.13
+chore(deps): mettre à jour spring-boot vers la version 4.1.1
 ```
 
 ---

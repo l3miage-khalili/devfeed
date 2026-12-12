@@ -14,7 +14,7 @@ Agrège automatiquement des articles tech depuis des flux RSS, les catégorise p
 
 | Couche | Technologie |
 |---|---|
-| Backend | Java 21 · Spring Boot 3.3.13 · Spring Security (JWT) · Spring Data JPA |
+| Backend | Java 21 · Spring Boot 4.1.1 · Spring Security (JWT) · Spring Data JPA |
 | Base de données | PostgreSQL 17 · Flyway (migrations) |
 | Cache | Redis 7 |
 | Frontend | Angular 21 |
@@ -67,7 +67,7 @@ docker compose up --build -d
 
 ```
 devfeed/
-├── backend/          # Spring Boot 3.3.13
+├── backend/          # Spring Boot 4.1.1
 ├── frontend/         # Angular 21
 ├── docker/           # Configurations des services Docker
 ├── docs/             # Documentation (expression du besoin, modélisation)
