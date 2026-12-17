@@ -209,7 +209,7 @@ Ce document liste les cas d'utilisation sous forme de user stories et critères 
 > **En tant que** système, **je veux** exécuter un job planifié **afin d'** ingérer automatiquement les nouveaux articles depuis les sources RSS actives.
 
 **Critères d'acceptation :**
-- Le job s'exécute selon la fréquence configurée (globale ou par source)
+- Le job s'exécute selon la fréquence configurée (globale ou par source) ; **fréquence globale par défaut : 60 minutes** (paramétrable via configuration applicative)
 - Seules les sources avec statut "active" sont traitées
 - Les articles parsés sont enregistrés en base avec : titre, URL, description, date de publication, source
 - Si une source est inaccessible, le job continue avec les autres sources (pas d'arrêt global)
@@ -356,7 +356,7 @@ Ce document liste les cas d'utilisation sous forme de user stories et critères 
 **Critères d'acceptation :**
 - Authentification par e-mail + mot de passe
 - En cas d'identifiants incorrects, un message d'erreur générique est affiché (ne pas préciser si c'est l'e-mail ou le mot de passe qui est faux)
-- Une session JWT est créée et stockée côté client après connexion réussie
+- Après connexion réussie, un JWT est émis par le backend et stocké dans un **cookie httpOnly** (non accessible via JavaScript, protection contre le vol par XSS) ; le cookie est `Secure` et `SameSite=Strict` en production
 - L'utilisateur est redirigé vers la page d'accueil après connexion
 
 ---
@@ -366,9 +366,11 @@ Ce document liste les cas d'utilisation sous forme de user stories et critères 
 > **En tant qu'** utilisateur, **je veux** me déconnecter **afin de** sécuriser mon compte sur un appareil partagé.
 
 **Critères d'acceptation :**
-- La déconnexion invalide le token JWT côté client
+- La déconnexion supprime le cookie httpOnly côté client (via un endpoint `POST /api/auth/logout` qui émet un cookie expiré)
 - L'utilisateur est redirigé vers la page d'accueil en tant que visiteur
 - Les pages protégées deviennent inaccessibles immédiatement après déconnexion
+
+> ⚠️ **Limitation connue (simplification MVP)** : un JWT n'a pas de mécanisme de révocation server-side natif. Un token volé resterait valide jusqu'à son expiration (TTL configuré). La mise en place d'une blacklist Redis ou d'une stratégie refresh token / rotation est envisagée en amélioration future (voir AF-07).
 
 ---
 
@@ -775,6 +777,76 @@ Ce document liste les cas d'utilisation sous forme de user stories et critères 
 
 ---
 
+## Phase 8 — Intégration IA : Claude API + connecteur MCP
+
+### US-58 — Générer un résumé IA d'un article
+
+> **En tant qu'** utilisateur, **je veux** voir un résumé généré par IA pour un article **afin de** décider rapidement si le contenu vaut la peine d'être lu en entier.
+
+**Critères d'acceptation :**
+- Un bouton "Résumer" est disponible sur chaque article dans le fil (uniquement pour les utilisateurs connectés)
+- Le résumé est généré via l'API Claude (modèle configurable via variable d'environnement)
+- Le résumé se base sur le titre et la description de l'article (le contenu complet n'est pas extrait)
+- Le résultat est mis en cache en base de données pour éviter de rappeler l'API à chaque affichage
+- Si l'API Claude est indisponible, un message d'erreur discret est affiché (pas de blocage de l'interface)
+- Le prompt utilise le **prompt caching** de l'API Claude (instruction système en cache) pour réduire les coûts
+
+---
+
+### US-59 — Tagger automatiquement un article via IA
+
+> **En tant que** système, **je veux** utiliser Claude pour classifier les articles à l'ingestion **afin d'** obtenir un tagging plus précis que la correspondance par mots-clés seule.
+
+**Critères d'acceptation :**
+- Le tagging IA est configurable : activé ou désactivé via un flag de configuration (pour maîtriser les coûts)
+- Lorsqu'activé, Claude reçoit le titre et la description de l'article et retourne les tags pertinents parmi la liste des tags existants en base
+- Les tags assignés par IA sont enregistrés avec l'origine `AI` (en complément de `MANUAL` et `AUTO` existants)
+- Si aucun tag existant ne correspond au contenu, l'article est ingéré sans tag IA (pas d'erreur)
+- Le nombre de tags assignés par IA est comptabilisé dans les métriques du run (US-18)
+- En cas d'échec de l'appel IA, le tagging par mots-clés (Phase 3) prend le relais (dégradation gracieuse)
+
+---
+
+### US-60 — Expliquer pourquoi un article est recommandé
+
+> **En tant qu'** utilisateur, **je veux** comprendre pourquoi un article m'a été recommandé **afin de** mieux calibrer mes préférences et avoir confiance dans le fil personnalisé.
+
+**Critères d'acceptation :**
+- Une action "Pourquoi ce contenu ?" est disponible sur chaque article du fil personnalisé
+- L'explication est générée par Claude à partir des données de scoring : tags favoris de l'utilisateur matchés, historique de lecture, fraîcheur
+- L'explication est en langage naturel (2-3 phrases maximum), sobre, sans jargon technique
+- L'explication n'est disponible que pour les utilisateurs connectés (les visiteurs ne voient pas le scoring)
+- Le résultat est mis en cache pour éviter de rappeler l'API si l'utilisateur ouvre/ferme plusieurs fois l'explication
+
+---
+
+### US-61 — Exposer DevFeed via un serveur MCP
+
+> **En tant que** développeur ou agent IA, **je veux** interagir avec DevFeed via le protocole MCP **afin de** permettre à des outils IA (Claude Desktop, agents automatisés) d'interroger et d'utiliser la plateforme.
+
+**Critères d'acceptation :**
+- Un serveur MCP est implémenté et expose les outils suivants :
+  - `search_articles` : recherche d'articles par mots-clés ou tags (paramètres : `query`, `tags[]`, `limit`)
+  - `get_feed` : récupère le fil personnalisé d'un utilisateur (paramètre : `userId`)
+  - `get_article` : récupère les détails d'un article par ID (paramètre : `articleId`)
+  - `save_article` : sauvegarde un article dans la liste d'un utilisateur (paramètres : `userId`, `articleId`)
+- Le serveur MCP respecte la spécification MCP (Model Context Protocol) officielle
+- Le serveur est documenté dans le README avec un exemple de configuration pour Claude Desktop
+- L'authentification des requêtes MCP est assurée (token API dédié, non lié aux JWT utilisateurs)
+
+---
+
+### Récapitulatif Phase 8
+
+| ID | User Story | Acteur |
+|---|---|---|
+| US-58 | Générer un résumé IA d'un article (Claude API) | Utilisateur |
+| US-59 | Tagger automatiquement un article via IA | Système |
+| US-60 | Expliquer pourquoi un article est recommandé | Utilisateur |
+| US-61 | Exposer DevFeed via un serveur MCP | Développeur / Agent IA |
+
+---
+
 ## Améliorations futures
 
 Cette section recense les idées et améliorations identifiées en cours de rédaction, délibérément écartées du scope initial pour ne pas complexifier les phases en cours.
@@ -786,3 +858,5 @@ Cette section recense les idées et améliorations identifiées en cours de réd
 | AF-03 | Réinitialisation du mot de passe oublié | Phase 4 | Permettre à un utilisateur de réinitialiser son mot de passe via un lien envoyé par e-mail. Nécessite l'intégration d'un service d'envoi d'e-mail. |
 | AF-04 | Suppression du compte utilisateur | Phase 4 | Permettre à un utilisateur de supprimer son compte et l'ensemble de ses données personnelles (profil, favoris, historique d'interactions), conformément aux exigences RGPD. |
 | AF-05 | Recherche full-text avec Elasticsearch | Phase 6 — US-45 | Remplacer ou compléter la recherche PostgreSQL par Elasticsearch pour des capacités de recherche avancées (stemming, fuzzy matching, auto-complétion). |
+| AF-06 | Protection anti-brute-force sur le login | Phase 4 — US-26 | Limiter le nombre de tentatives de connexion échouées par adresse IP et/ou compte (ex : blocage temporaire après 5 échecs consécutifs). Implémentable via un compteur Redis avec TTL, ou via Spring Security's `AuthenticationEventPublisher`. |
+| AF-07 | Révocation des JWT (refresh token / blacklist) | Phase 4 — US-27 | Implémenter une stratégie de révocation réelle des tokens : soit une blacklist Redis des tokens révoqués, soit une rotation de refresh tokens (access token court TTL + refresh token révocable). Nécessaire pour couvrir les cas de vol de session. |

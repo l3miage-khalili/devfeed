@@ -1,0 +1,10 @@
+[core]
+project_name = "DevFeed"
+output_folder = "{project-root}/_bmad-output"
+language = "fr"
+
+[modules.core-tools]
+design_system = ""
+
+[modules.method]
+repo_topology = "monorepo"
