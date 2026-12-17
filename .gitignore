@@ -42,5 +42,11 @@ Thumbs.db
 # ── SonarQube ─────────────────────────────────────────────────
 .sonar/
 
+# ── BMad ──────────────────────────────────────────────────────
+# Overrides personnels non partagés (config.user.toml, rules.user.toml, etc.)
+_bmad/custom/*.user.toml
+# Mémoire locale des agents (données de session, non versionnées)
+_bmad/memory/
+
 # Sujet projet
 docs/sujet.md

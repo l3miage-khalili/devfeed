@@ -1,0 +1,1437 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>DevFeed Wireframes v2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: left sidebar navigator + main wireframe panel */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f9fafb;
+  --surface-3: #f0f1f4;
+  --fg: #111827;
+  --fg-muted: #6b7280;
+  --fg-faint: #9ca3af;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --accent: #2563eb;
+  --accent-light: #eff6ff;
+  --accent-border: #bfdbfe;
+  --success: #16a34a;
+  --success-light: #f0fdf4;
+  --warning: #d97706;
+  --warning-light: #fffbeb;
+  --danger: #dc2626;
+  --danger-light: #fef2f2;
+  --tag-auto-bg: #fdf4ff;
+  --tag-auto-fg: #7c3aed;
+  --tag-manual-bg: #f0f9ff;
+  --tag-manual-fg: #0369a1;
+  --radius: 8px;
+  --radius-sm: 5px;
+  --shadow: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+  --sidebar-w: 210px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0f14; --surface: #161921; --surface-2: #1c1f2b; --surface-3: #22263a;
+    --fg: #f1f3f8; --fg-muted: #8b92a8; --fg-faint: #5a6278;
+    --border: #272c40; --border-strong: #343a52;
+    --accent: #4f83f7; --accent-light: #1a2540; --accent-border: #2a3f7a;
+    --success: #34d399; --success-light: #0c2620;
+    --warning: #fbbf24; --warning-light: #271e08;
+    --danger: #f87171; --danger-light: #2a0f0f;
+    --tag-auto-bg: #2a1740; --tag-auto-fg: #c084fc;
+    --tag-manual-bg: #0d2236; --tag-manual-fg: #38bdf8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0f14; --surface: #161921; --surface-2: #1c1f2b; --surface-3: #22263a;
+  --fg: #f1f3f8; --fg-muted: #8b92a8; --fg-faint: #5a6278;
+  --border: #272c40; --border-strong: #343a52;
+  --accent: #4f83f7; --accent-light: #1a2540; --accent-border: #2a3f7a;
+  --success: #34d399; --success-light: #0c2620;
+  --warning: #fbbf24; --warning-light: #271e08;
+  --danger: #f87171; --danger-light: #2a0f0f;
+  --tag-auto-bg: #2a1740; --tag-auto-fg: #c084fc;
+  --tag-manual-bg: #0d2236; --tag-manual-fg: #38bdf8;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,sans-serif;font-size:14px;background:var(--bg);color:var(--fg);display:flex;min-height:100%}
+
+/* ─── Sidebar ──────────────────────────────────────────────── */
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0 0 20px;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+.sidebar-logo{padding:16px 16px 14px;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:-.3px;border-bottom:1px solid var(--border)}
+.sidebar-logo small{display:block;font-size:11px;font-weight:400;color:var(--fg-faint);margin-top:1px;letter-spacing:.01em}
+.sidebar-group{margin-top:10px}
+.sidebar-label{display:block;padding:8px 14px 3px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-faint)}
+.screen-btn{display:block;width:100%;text-align:left;padding:7px 14px;background:none;border:none;border-right:2px solid transparent;cursor:pointer;font-size:12.5px;color:var(--fg-muted);transition:background .1s,color .1s;font-family:inherit}
+.screen-btn:hover{background:var(--surface-2);color:var(--fg)}
+.screen-btn.active{background:var(--accent-light);color:var(--accent);font-weight:600;border-right-color:var(--accent)}
+.screen-btn-sub{padding-left:24px;font-size:12px}
+
+/* ─── Content ───────────────────────────────────────────────── */
+.content{flex:1;min-width:0;padding:24px;overflow-x:hidden}
+.screen{display:none;max-width:860px}
+.screen.active{display:block}
+
+/* Screen header */
+.screen-header{margin-bottom:18px}
+.screen-title{font-size:17px;font-weight:700;margin-bottom:6px}
+.screen-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.us-chip{display:inline-block;padding:2px 8px;background:var(--accent-light);color:var(--accent);border:1px solid var(--accent-border);border-radius:20px;font-size:11px;font-weight:600}
+.screen-desc{font-size:12px;color:var(--fg-muted)}
+
+/* ─── App shell ─────────────────────────────────────────────── */
+.app-shell{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.app-nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 18px;display:flex;align-items:center;justify-content:space-between;height:50px;gap:16px}
+.nav-brand{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap;flex-shrink:0}
+.nav-links{display:flex;gap:2px;flex:1}
+.nav-link{padding:5px 9px;font-size:12.5px;color:var(--fg-muted);border-radius:var(--radius-sm);white-space:nowrap;cursor:pointer}
+.nav-link:hover{background:var(--surface-2);color:var(--fg)}
+.nav-link.active{color:var(--fg);font-weight:600;background:var(--surface-2)}
+.nav-actions{display:flex;gap:7px;align-items:center;flex-shrink:0}
+.avatar-sm{width:30px;height:30px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:1.5px solid var(--accent-border)}
+
+/* ─── Buttons ───────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;font-size:12.5px;font-weight:500;border-radius:var(--radius-sm);border:1px solid transparent;cursor:pointer;white-space:nowrap;font-family:inherit;line-height:1}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-secondary{background:var(--surface);color:var(--fg);border-color:var(--border-strong)}
+.btn-ghost{background:none;color:var(--fg-muted);border-color:transparent}
+.btn-danger-ghost{background:none;color:var(--danger);border-color:transparent}
+.btn-success{background:var(--success);color:#fff;border-color:var(--success)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-xs{padding:2px 7px;font-size:11px;border-radius:3px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* Page body */
+.page-body{padding:16px;background:var(--surface-2);min-height:380px}
+
+/* Filters bar */
+.filters-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px}
+.filter-label{font-size:11px;font-weight:700;color:var(--fg-faint);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.tag-btn{padding:3px 10px;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;background:var(--surface);color:var(--fg-muted);cursor:pointer}
+.tag-btn.on{background:var(--accent-light);color:var(--accent);border-color:var(--accent-border)}
+.filter-sep{width:1px;height:16px;background:var(--border);flex-shrink:0}
+
+/* Tags */
+.tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;line-height:1.4}
+.tag-auto{background:var(--tag-auto-bg);color:var(--tag-auto-fg)}
+.tag-manual{background:var(--tag-manual-bg);color:var(--tag-manual-fg)}
+.tag-neutral{background:var(--surface-3);color:var(--fg-muted)}
+.auto-icon{font-size:10px}
+
+/* Article card */
+.article-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:1fr 108px;gap:14px}
+.article-title{font-size:13.5px;font-weight:600;color:var(--fg);margin-bottom:4px;line-height:1.45;cursor:pointer}
+.article-title:hover{color:var(--accent);text-decoration:underline}
+.article-meta{display:flex;gap:10px;font-size:11.5px;color:var(--fg-muted);margin-bottom:5px;align-items:center;flex-wrap:wrap}
+.article-source{font-weight:600}
+.article-desc{font-size:12.5px;color:var(--fg-muted);line-height:1.5;margin-bottom:8px}
+.article-tags{display:flex;gap:5px;flex-wrap:wrap}
+.article-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.score-badge{width:34px;height:34px;border-radius:50%;background:var(--accent-light);color:var(--accent);border:2px solid var(--accent-border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* Banner */
+.banner{padding:10px 14px;border-radius:var(--radius);margin-bottom:12px;display:flex;align-items:center;gap:10px;font-size:12.5px}
+.banner-info{background:var(--accent-light);border:1px solid var(--accent-border);color:var(--accent)}
+.banner-success{background:var(--success-light);border:1px solid #bbf7d0;color:var(--success)}
+
+/* Forms */
+.form-row{margin-bottom:14px}
+.form-label{display:block;font-size:12px;font-weight:600;margin-bottom:5px}
+.form-input{width:100%;padding:8px 11px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-size:13px;background:var(--surface);color:var(--fg);font-family:inherit}
+.form-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.form-hint{font-size:11px;color:var(--fg-muted);margin-top:3px}
+.form-error{font-size:11px;color:var(--danger);margin-top:3px;display:flex;align-items:center;gap:3px}
+.form-input.error{border-color:var(--danger)}
+
+/* Auth */
+.auth-wrap{display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;background:var(--surface-2);min-height:400px}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 28px;width:360px;box-shadow:var(--shadow)}
+.auth-logo{font-size:16px;font-weight:700;color:var(--accent);text-align:center;margin-bottom:4px}
+.auth-title{font-size:18px;font-weight:700;text-align:center;margin-bottom:4px}
+.auth-sub{font-size:12.5px;color:var(--fg-muted);text-align:center;margin-bottom:22px}
+
+/* Profile view */
+.profile-grid{display:grid;grid-template-columns:220px 1fr;gap:16px}
+.profile-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.profile-section-title{font-size:13px;font-weight:600;padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.avatar-lg{width:52px;height:52px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;border:2px solid var(--accent-border);margin-bottom:10px}
+.user-name{font-size:15px;font-weight:700;margin-bottom:2px}
+.user-email{font-size:12px;color:var(--fg-muted)}
+/* Info rows (view mode) */
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-label{font-size:12px;font-weight:600;color:var(--fg-muted)}
+.info-value{font-size:13px;color:var(--fg)}
+
+/* Back link */
+.back-link{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--accent);cursor:pointer;margin-bottom:16px;font-weight:500}
+.back-link:hover{text-decoration:underline}
+
+/* Search */
+.search-bar{display:flex;gap:8px;margin-bottom:14px}
+.search-input{flex:1;padding:9px 13px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);font-size:13px;background:var(--surface);color:var(--fg);font-family:inherit}
+.results-meta{font-size:12px;color:var(--fg-muted);margin-bottom:10px}
+
+/* Tables */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.panel-bar{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;border-bottom:1px solid var(--border);gap:10px}
+.panel-title{font-size:13px;font-weight:600}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-table th{text-align:left;padding:9px 12px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);border-bottom:1px solid var(--border);background:var(--surface-2)}
+.data-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--fg);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--surface-2)}
+.td-actions{display:flex;gap:4px;align-items:center}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-success{background:var(--success-light);color:var(--success)}
+.badge-warning{background:var(--warning-light);color:var(--warning)}
+.badge-danger{background:var(--danger-light);color:var(--danger)}
+.badge-neutral{background:var(--surface-3);color:var(--fg-muted)}
+
+/* Toggle */
+.toggle-wrap{display:inline-flex;align-items:center;gap:6px}
+.toggle-track{width:30px;height:17px;border-radius:9px;background:var(--border-strong);position:relative;cursor:pointer;flex-shrink:0}
+.toggle-track.on{background:var(--success)}
+.toggle-thumb{width:13px;height:13px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .15s}
+.toggle-track.on .toggle-thumb{left:15px}
+
+/* Stats */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.stat-value{font-size:20px;font-weight:700;line-height:1;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.stat-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--fg-muted)}
+
+/* Keywords */
+.keyword-list{display:flex;gap:5px;flex-wrap:wrap}
+.kw-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:var(--surface-3);border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--fg)}
+.kw-x{color:var(--fg-faint);cursor:pointer;font-size:12px}
+
+/* Pagination */
+.pagination{display:flex;gap:3px;align-items:center;justify-content:center;padding-top:14px}
+.pag-btn{min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;cursor:pointer;background:var(--surface);color:var(--fg-muted);font-family:inherit}
+.pag-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Saved card */
+.saved-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;margin-bottom:8px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.saved-info{flex:1;min-width:0}
+.saved-date{font-size:11px;color:var(--fg-faint);margin-bottom:3px}
+
+/* Infinite scroll hint */
+.scroll-hint{text-align:center;padding:16px 0 4px;font-size:12px;color:var(--fg-faint);display:flex;align-items:center;justify-content:center;gap:8px}
+.spinner{width:14px;height:14px;border:2px solid var(--border-strong);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Run log rows */
+.run-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.run-table th{text-align:left;padding:9px 12px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-muted);border-bottom:1px solid var(--border);background:var(--surface-2)}
+.run-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.run-table tr:last-child td{border-bottom:none}
+.run-table tr:hover td{background:var(--surface-2)}
+.td-err{font-size:11.5px;color:var(--danger)}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* Tag fav */
+.fav-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--border);border-radius:20px;font-size:12px;color:var(--fg);background:var(--surface);margin:3px}
+.fav-remove{color:var(--fg-faint);cursor:pointer;font-size:13px;line-height:1}
+
+/* Empty state */
+.empty-state{text-align:center;padding:52px 24px;color:var(--fg-muted)}
+.empty-state-icon{font-size:34px;margin-bottom:12px;opacity:.6}
+.empty-state-title{font-size:14px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.empty-state-desc{font-size:12.5px;color:var(--fg-muted);margin-bottom:18px;max-width:340px;margin-left:auto;margin-right:auto;line-height:1.6}
+
+/* Wireframe annotation */
+.wf-note{font-size:11px;color:var(--fg-faint);font-style:italic;margin-top:8px;padding:5px 10px;border-left:2px solid var(--border-strong);background:var(--surface-2);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+
+/* Responsive */
+@media(max-width:640px){
+  body{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border);flex-direction:row;overflow-x:auto;padding:0}
+  .sidebar-logo{display:none}
+  .sidebar-group{display:flex;flex-direction:row;margin-top:0}
+  .sidebar-label{display:none}
+  .screen-btn{border-right:none;border-bottom:2px solid transparent;white-space:nowrap;padding:10px 12px}
+  .screen-btn-sub{padding-left:12px}
+  .screen-btn.active{border-right:none;border-bottom-color:var(--accent)}
+  .content{padding:14px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .article-card{grid-template-columns:1fr}
+  .article-actions{flex-direction:row;align-items:center;flex-wrap:wrap}
+  .profile-grid{grid-template-columns:1fr}
+}
+</style>
+
+<!-- ═══════════════ LAYOUT ═══════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-logo">DevFeed <small>Wireframes — v2</small></div>
+
+  <div class="sidebar-group">
+    <span class="sidebar-label">Visiteur / Utilisateur</span>
+    <button class="screen-btn active" data-target="feed-visitor">Fil d'actualité (visiteur)</button>
+    <button class="screen-btn" data-target="feed-user">Fil d'actualité (connecté)</button>
+    <button class="screen-btn" data-target="login">Connexion</button>
+    <button class="screen-btn" data-target="register">Inscription</button>
+    <button class="screen-btn" data-target="profile">Profil</button>
+    <button class="screen-btn screen-btn-sub" data-target="edit-profile">↳ Modifier le profil</button>
+    <button class="screen-btn" data-target="saved">Articles sauvegardés</button>
+    <button class="screen-btn screen-btn-sub" data-target="saved-empty">↳ État vide</button>
+    <button class="screen-btn" data-target="search">Recherche</button>
+    <button class="screen-btn screen-btn-sub" data-target="search-empty">↳ 0 résultat</button>
+  </div>
+
+  <div class="sidebar-group">
+    <span class="sidebar-label">Administration</span>
+    <button class="screen-btn" data-target="admin-articles">Articles</button>
+    <button class="screen-btn" data-target="admin-tags">Tags &amp; règles de tagging</button>
+    <button class="screen-btn" data-target="admin-sources">Sources RSS</button>
+    <button class="screen-btn" data-target="admin-monitoring">Monitoring scraping</button>
+  </div>
+</nav>
+
+<main class="content">
+
+<!-- ══════════ 1. FIL VISITEUR ══════════ -->
+<section class="screen active" id="feed-visitor">
+  <div class="screen-header">
+    <div class="screen-title">Fil d'actualité — visiteur</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-01</span><span class="us-chip">US-02</span><span class="us-chip">US-09</span>
+      <span class="screen-desc">Lecture seule · pas de personnalisation · articles triés par date</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed</span>
+      <div class="nav-links">
+        <span class="nav-link active">Actualités</span>
+        <span class="nav-link">Recherche</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-sm">Connexion</button>
+        <button class="btn btn-primary btn-sm">S'inscrire</button>
+      </div>
+    </nav>
+
+    <div class="page-body">
+      <div class="filters-bar">
+        <span class="filter-label">Tags</span>
+        <span class="tag-btn on">DevOps</span>
+        <span class="tag-btn">Java</span>
+        <span class="tag-btn">Docker</span>
+        <span class="tag-btn">Kubernetes</span>
+        <span class="tag-btn">Spring Boot</span>
+        <span class="tag-btn">PostgreSQL</span>
+        <span class="filter-sep"></span>
+        <span class="filter-label">Tri</span>
+        <span class="tag-btn on">Plus récents</span>
+        <span class="tag-btn">Pertinence</span>
+      </div>
+
+      <div class="article-card">
+        <div>
+          <div class="article-title">How Kubernetes 1.32 Revolutionizes Workload Scheduling</div>
+          <div class="article-meta">
+            <span class="article-source">The New Stack</span>
+            <span>·</span><span>Il y a 2 h</span>
+          </div>
+          <div class="article-desc">The new scheduling framework introduces fine-grained topology hints and improved bin-packing algorithms, significantly reducing resource fragmentation in large clusters...</div>
+          <div class="article-tags">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Kubernetes</span>
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>DevOps</span>
+            <span class="tag tag-manual">Cloud</span>
+          </div>
+        </div>
+        <div class="article-actions">
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div>
+          <div class="article-title">Spring Boot 3.4 — What's New in the Framework</div>
+          <div class="article-meta">
+            <span class="article-source">Spring Blog</span>
+            <span>·</span><span>Hier</span>
+          </div>
+          <div class="article-desc">Spring Boot 3.4 ships with improved virtual threads support via Project Loom, native compilation enhancements and a redesigned observability stack...</div>
+          <div class="article-tags">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Spring Boot</span>
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Java</span>
+          </div>
+        </div>
+        <div class="article-actions">
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div>
+          <div class="article-title">Docker Compose v2.30: Managing Multi-Environment Deployments</div>
+          <div class="article-meta">
+            <span class="article-source">Docker Blog</span>
+            <span>·</span><span>12 oct. 2026</span>
+          </div>
+          <div class="article-desc">The new profiles feature lets teams define environment-specific service sets, simplifying the gap between local dev and production configurations...</div>
+          <div class="article-tags">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Docker</span>
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>DevOps</span>
+          </div>
+        </div>
+        <div class="article-actions">
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+        </div>
+      </div>
+
+      <div class="scroll-hint">
+        <span class="spinner"></span>
+        <span>Chargement des articles suivants…</span>
+      </div>
+    </div>
+  </div>
+
+  <p style="font-size:11.5px;color:var(--fg-faint);margin-top:10px;">✦ = tag assigné automatiquement &nbsp;·&nbsp; tag sans icône = tag manuel &nbsp;·&nbsp; ↗ = ouvre la source RSS dans un nouvel onglet</p>
+</section>
+
+<!-- ══════════ 2. FIL CONNECTÉ ══════════ -->
+<section class="screen" id="feed-user">
+  <div class="screen-header">
+    <div class="screen-title">Fil d'actualité — utilisateur connecté</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-36</span><span class="us-chip">US-37</span><span class="us-chip">US-39</span><span class="us-chip">US-40</span><span class="us-chip">US-41</span><span class="us-chip">US-42</span>
+      <span class="screen-desc">Fil personnalisé par scoring · interactions save / pas intéressé · score affiché</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed</span>
+      <div class="nav-links">
+        <span class="nav-link active">Mon fil</span>
+        <span class="nav-link" data-nav="saved">Sauvegardés</span>
+        <span class="nav-link" data-nav="search">Recherche</span>
+        <span class="nav-link" data-nav="profile">Mon profil</span>
+      </div>
+      <div class="nav-actions">
+        <div class="avatar-sm">K</div>
+      </div>
+    </nav>
+
+    <div class="page-body">
+      <div class="banner banner-info">
+        💡 <strong>Nouveau !</strong> Ajoutez des tags favoris dans votre profil pour personnaliser ce fil.
+      </div>
+
+      <div class="filters-bar">
+        <span class="filter-label">Mes tags</span>
+        <span class="tag-btn on">DevOps ★</span>
+        <span class="tag-btn on">Java ★</span>
+        <span class="tag-btn">Docker</span>
+        <span class="tag-btn">Kubernetes</span>
+        <span class="filter-sep"></span>
+        <span class="filter-label">Tri</span>
+        <span class="tag-btn on">Score</span>
+        <span class="tag-btn">Récents</span>
+      </div>
+
+      <div class="article-card">
+        <div>
+          <div class="article-title">Spring Boot 3.4 — What's New in the Framework</div>
+          <div class="article-meta"><span class="article-source">Spring Blog</span><span>·</span><span>Hier</span></div>
+          <div class="article-desc">Spring Boot 3.4 ships with improved virtual threads support via Project Loom, native compilation enhancements...</div>
+          <div class="article-tags">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Spring Boot</span>
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Java</span>
+          </div>
+        </div>
+        <div class="article-actions">
+          <div class="score-badge">8.4</div>
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+          <button class="btn btn-secondary btn-sm">🔖 Sauvegarder</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:11px;color:var(--fg-faint)">✕ Pas intéressé</button>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div>
+          <div class="article-title">How Kubernetes 1.32 Revolutionizes Workload Scheduling</div>
+          <div class="article-meta"><span class="article-source">The New Stack</span><span>·</span><span>Il y a 2 h</span></div>
+          <div class="article-desc">The new scheduling framework introduces fine-grained topology hints and improved bin-packing algorithms...</div>
+          <div class="article-tags">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Kubernetes</span>
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>DevOps</span>
+          </div>
+        </div>
+        <div class="article-actions">
+          <div class="score-badge">7.1</div>
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+          <button class="btn btn-secondary btn-sm" style="background:var(--accent-light);color:var(--accent);border-color:var(--accent-border)">🔖 Sauvegardé</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:11px;color:var(--fg-faint)">✕ Pas intéressé</button>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div>
+          <div class="article-title">PostgreSQL 16 Full-Text Search Performance Tips</div>
+          <div class="article-meta"><span class="article-source">Cybertec Blog</span><span>·</span><span>11 oct. 2026</span></div>
+          <div class="article-desc">Optimizing tsvector columns with proper indexing strategies can yield 10× speedups on large document collections...</div>
+          <div class="article-tags">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>PostgreSQL</span>
+            <span class="tag tag-manual">Architecture</span>
+          </div>
+        </div>
+        <div class="article-actions">
+          <div class="score-badge">5.2</div>
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+          <button class="btn btn-secondary btn-sm">🔖 Sauvegarder</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:11px;color:var(--fg-faint)">✕ Pas intéressé</button>
+        </div>
+      </div>
+
+      <div class="scroll-hint"><span class="spinner"></span><span>Chargement…</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 3. CONNEXION ══════════ -->
+<section class="screen" id="login">
+  <div class="screen-header">
+    <div class="screen-title">Connexion</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-26</span>
+      <span class="screen-desc">JWT · message d'erreur générique · redirection post-login</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed</span>
+      <div class="nav-links"></div>
+      <div class="nav-actions"></div>
+    </nav>
+    <div class="auth-wrap">
+      <div class="auth-box">
+        <div class="auth-logo">⚡ DevFeed</div>
+        <div class="auth-title">Bon retour !</div>
+        <div class="auth-sub">Connectez-vous pour accéder à votre fil personnalisé.</div>
+
+        <div class="form-row">
+          <label class="form-label">Adresse e-mail</label>
+          <input class="form-input" type="email" value="khalil@example.com" readonly>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Mot de passe</label>
+          <input class="form-input error" type="password" value="••••••••" readonly>
+          <div class="form-error">⚠ Identifiants incorrects. Vérifiez votre e-mail et votre mot de passe.</div>
+          <div style="text-align:right;margin-top:6px">
+            <span style="font-size:12px;color:var(--accent);cursor:pointer">Mot de passe oublié ?</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:9px;margin-bottom:14px">Se connecter</button>
+        <div style="text-align:center;font-size:12.5px;color:var(--fg-muted)">
+          Pas encore de compte ? <span style="color:var(--accent);cursor:pointer;font-weight:500">S'inscrire</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wf-note">État loading : le bouton "Se connecter" devient <code>disabled</code> + spinner inline pendant l'appel JWT ; réactivé en cas d'erreur.</div>
+</section>
+
+<!-- ══════════ 4. INSCRIPTION ══════════ -->
+<section class="screen" id="register">
+  <div class="screen-header">
+    <div class="screen-title">Inscription</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-25</span>
+      <span class="screen-desc">E-mail unique · politique mot de passe · connexion auto post-inscription</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed</span>
+      <div class="nav-links"></div>
+    </nav>
+    <div class="auth-wrap">
+      <div class="auth-box">
+        <div class="auth-logo">⚡ DevFeed</div>
+        <div class="auth-title">Créer un compte</div>
+        <div class="auth-sub">Accédez à un fil d'actu tech personnalisé.</div>
+
+        <div class="form-row">
+          <label class="form-label">Nom d'affichage</label>
+          <input class="form-input" type="text" value="Khalil I." readonly>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Adresse e-mail</label>
+          <input class="form-input" type="email" placeholder="vous@example.com" readonly>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Mot de passe</label>
+          <input class="form-input" type="password" placeholder="8 caractères minimum, au moins 1 chiffre" readonly>
+          <div class="form-hint">8 caractères minimum · au moins 1 chiffre</div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:9px;margin-bottom:14px">Créer mon compte</button>
+        <div style="text-align:center;font-size:12.5px;color:var(--fg-muted)">
+          Déjà inscrit ? <span style="color:var(--accent);cursor:pointer;font-weight:500">Se connecter</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 5. PROFIL — vue ══════════ -->
+<section class="screen" id="profile">
+  <div class="screen-header">
+    <div class="screen-title">Profil</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-27</span><span class="us-chip">US-28</span><span class="us-chip">US-29</span><span class="us-chip">US-30</span><span class="us-chip">US-31</span><span class="us-chip">US-32</span>
+      <span class="screen-desc">Vue lecture seule · tags favoris éditables inline · "Modifier le profil" → page dédiée</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed</span>
+      <div class="nav-links">
+        <span class="nav-link" data-nav="feed-user">Mon fil</span>
+        <span class="nav-link" data-nav="saved">Sauvegardés</span>
+        <span class="nav-link" data-nav="search">Recherche</span>
+        <span class="nav-link active">Mon profil</span>
+      </div>
+      <div class="nav-actions"><div class="avatar-sm">K</div></div>
+    </nav>
+
+    <div class="page-body" style="padding:20px">
+      <div class="profile-grid">
+        <!-- Colonne gauche -->
+        <div>
+          <div class="profile-section">
+            <div class="avatar-lg">K</div>
+            <div class="user-name">Khalil I.</div>
+            <div class="user-email">khalil@example.com</div>
+            <div class="divider"></div>
+            <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center;margin-bottom:7px" data-nav="edit-profile">Modifier le profil →</button>
+            <button class="btn btn-danger-ghost btn-sm" style="width:100%;justify-content:center;border:1px solid var(--danger-light)">⏻ Se déconnecter</button>
+          </div>
+        </div>
+
+        <!-- Colonne droite -->
+        <div>
+          <!-- Infos perso — lecture seule -->
+          <div class="profile-section">
+            <div class="profile-section-title">Informations personnelles</div>
+            <div class="info-row">
+              <span class="info-label">Nom d'affichage</span>
+              <span class="info-value">Khalil I.</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Adresse e-mail</span>
+              <span class="info-value">khalil@example.com</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Mot de passe</span>
+              <span class="info-value" style="color:var(--fg-faint)">••••••••</span>
+            </div>
+          </div>
+
+          <!-- Tags favoris — édition inline -->
+          <div class="profile-section">
+            <div class="profile-section-title">Tags favoris
+              <span style="font-size:11px;font-weight:400;color:var(--fg-muted)"> — alimentent votre score de recommandation</span>
+            </div>
+            <div style="margin-bottom:12px;display:flex;flex-wrap:wrap">
+              <span class="fav-tag"><span style="color:var(--accent)">★</span> DevOps <span class="fav-remove">×</span></span>
+              <span class="fav-tag"><span style="color:var(--accent)">★</span> Java <span class="fav-remove">×</span></span>
+              <span class="fav-tag"><span style="color:var(--accent)">★</span> Spring Boot <span class="fav-remove">×</span></span>
+              <span class="fav-tag"><span style="color:var(--accent)">★</span> Docker <span class="fav-remove">×</span></span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input class="form-input" placeholder="Ajouter un tag…" style="flex:1;padding:6px 10px;font-size:12px" readonly>
+              <button class="btn btn-secondary btn-sm">+ Ajouter</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 6. MODIFIER LE PROFIL ══════════ -->
+<section class="screen" id="edit-profile">
+  <div class="screen-header">
+    <div class="screen-title">Modifier le profil</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-27</span><span class="us-chip">US-28</span><span class="us-chip">US-29</span><span class="us-chip">US-30</span><span class="us-chip">US-31</span>
+      <span class="screen-desc">Page dédiée · nom d'affichage, e-mail, mot de passe · feedback post-enregistrement</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed</span>
+      <div class="nav-links">
+        <span class="nav-link" data-nav="feed-user">Mon fil</span>
+        <span class="nav-link" data-nav="saved">Sauvegardés</span>
+        <span class="nav-link" data-nav="search">Recherche</span>
+        <span class="nav-link active">Mon profil</span>
+      </div>
+      <div class="nav-actions"><div class="avatar-sm">K</div></div>
+    </nav>
+
+    <div class="page-body" style="padding:20px;max-width:580px">
+      <span class="back-link" data-nav="profile">← Retour au profil</span>
+
+      <!-- Succès post-enregistrement -->
+      <div class="banner banner-success" style="margin-bottom:20px">
+        ✓ <strong>Profil mis à jour.</strong> Vos informations ont bien été enregistrées.
+      </div>
+
+      <!-- Informations personnelles -->
+      <div class="profile-section">
+        <div class="profile-section-title">Informations personnelles</div>
+        <div class="form-row">
+          <label class="form-label">Nom d'affichage</label>
+          <input class="form-input" type="text" value="Khalil I." readonly>
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">Adresse e-mail</label>
+          <input class="form-input" type="email" value="khalil@example.com" readonly>
+        </div>
+        <div class="divider"></div>
+        <button class="btn btn-primary btn-sm">Enregistrer</button>
+      </div>
+
+      <!-- Sécurité -->
+      <div class="profile-section">
+        <div class="profile-section-title">Sécurité — Modifier le mot de passe</div>
+        <div class="form-row">
+          <label class="form-label">Mot de passe actuel</label>
+          <input class="form-input" type="password" value="••••••••" readonly>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Nouveau mot de passe</label>
+          <input class="form-input" type="password" placeholder="8 caractères minimum, au moins 1 chiffre" readonly>
+          <div class="form-hint">8 caractères minimum · au moins 1 chiffre</div>
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">Confirmer le nouveau mot de passe</label>
+          <input class="form-input" type="password" placeholder="Répétez le mot de passe" readonly>
+        </div>
+        <div class="divider"></div>
+        <button class="btn btn-primary btn-sm">Changer le mot de passe</button>
+      </div>
+    </div>
+  </div>
+  <div class="wf-note">Les deux sections (infos / mot de passe) enregistrent indépendamment. Le banner succès s'affiche en haut de page après chaque enregistrement réussi ; il disparaît après 4 s ou au prochain changement de champ.</div>
+</section>
+
+<!-- ══════════ 7. SAUVEGARDÉS ══════════ -->
+<section class="screen" id="saved">
+  <div class="screen-header">
+    <div class="screen-title">Articles sauvegardés</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-38</span><span class="us-chip">US-48</span>
+      <span class="screen-desc">Triés par date de sauvegarde · retrait depuis la liste</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed</span>
+      <div class="nav-links">
+        <span class="nav-link" data-nav="feed-user">Mon fil</span>
+        <span class="nav-link active">Sauvegardés</span>
+        <span class="nav-link" data-nav="search">Recherche</span>
+        <span class="nav-link" data-nav="profile">Mon profil</span>
+      </div>
+      <div class="nav-actions"><div class="avatar-sm">K</div></div>
+    </nav>
+
+    <div class="page-body">
+      <div style="font-size:12.5px;color:var(--fg-muted);margin-bottom:12px">3 articles sauvegardés</div>
+
+      <div class="saved-card">
+        <div class="saved-info">
+          <div class="saved-date">Sauvegardé le 1 oct. 2026</div>
+          <div class="article-title" style="margin-bottom:4px">How Kubernetes 1.32 Revolutionizes Workload Scheduling</div>
+          <div class="article-meta"><span class="article-source">The New Stack</span><span>·</span><span>Il y a 2 h</span></div>
+          <div class="article-tags" style="margin-top:5px">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Kubernetes</span>
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>DevOps</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+          <button class="btn btn-ghost btn-sm" style="color:var(--danger);font-size:11px">Retirer</button>
+        </div>
+      </div>
+
+      <div class="saved-card">
+        <div class="saved-info">
+          <div class="saved-date">Sauvegardé le 29 sept. 2026</div>
+          <div class="article-title" style="margin-bottom:4px">Spring Boot 3.4 — What's New in the Framework</div>
+          <div class="article-meta"><span class="article-source">Spring Blog</span><span>·</span><span>Hier</span></div>
+          <div class="article-tags" style="margin-top:5px">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Spring Boot</span>
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Java</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+          <button class="btn btn-ghost btn-sm" style="color:var(--danger);font-size:11px">Retirer</button>
+        </div>
+      </div>
+
+      <div class="saved-card">
+        <div class="saved-info">
+          <div class="saved-date">Sauvegardé le 25 sept. 2026</div>
+          <div class="article-title" style="margin-bottom:4px">Understanding Redis Streams for Event-Driven Architecture</div>
+          <div class="article-meta"><span class="article-source">Redis Blog</span><span>·</span><span>Il y a 1 sem.</span></div>
+          <div class="article-tags" style="margin-top:5px">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Redis</span>
+            <span class="tag tag-manual">Architecture</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+          <button class="btn btn-ghost btn-sm" style="color:var(--danger);font-size:11px">Retirer</button>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <button class="pag-btn">←</button>
+        <button class="pag-btn on">1</button>
+        <button class="pag-btn">2</button>
+        <button class="pag-btn">→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 7b. SAUVEGARDÉS — ÉTAT VIDE ══════════ -->
+<section class="screen" id="saved-empty">
+  <div class="screen-header">
+    <div class="screen-title">Articles sauvegardés — état vide</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-38</span>
+      <span class="screen-desc">Premier accès ou liste vidée · CTA vers le fil</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed</span>
+      <div class="nav-links">
+        <span class="nav-link" data-nav="feed-user">Mon fil</span>
+        <span class="nav-link active">Sauvegardés</span>
+        <span class="nav-link" data-nav="search">Recherche</span>
+        <span class="nav-link" data-nav="profile">Mon profil</span>
+      </div>
+      <div class="nav-actions"><div class="avatar-sm">K</div></div>
+    </nav>
+
+    <div class="page-body">
+      <div class="empty-state">
+        <div class="empty-state-icon">🔖</div>
+        <div class="empty-state-title">Aucun article sauvegardé pour l'instant</div>
+        <div class="empty-state-desc">Parcourez votre fil et cliquez sur <strong>🔖 Sauvegarder</strong> pour retrouver vos articles ici à tout moment.</div>
+        <button class="btn btn-primary" data-nav="feed-user">Voir mon fil →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 8. RECHERCHE ══════════ -->
+<section class="screen" id="search">
+  <div class="screen-header">
+    <div class="screen-title">Recherche plein texte</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-45</span><span class="us-chip">US-46</span>
+      <span class="screen-desc">PostgreSQL full-text search · résultats paginés · triés par pertinence</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed</span>
+      <div class="nav-links">
+        <span class="nav-link" data-nav="feed-user">Mon fil</span>
+        <span class="nav-link" data-nav="saved">Sauvegardés</span>
+        <span class="nav-link active">Recherche</span>
+        <span class="nav-link" data-nav="profile">Mon profil</span>
+      </div>
+      <div class="nav-actions"><div class="avatar-sm">K</div></div>
+    </nav>
+
+    <div class="page-body">
+      <div class="search-bar">
+        <input class="search-input" value="virtual threads java loom" readonly>
+        <button class="btn btn-primary">Rechercher</button>
+      </div>
+      <div class="results-meta">14 résultats pour « virtual threads java loom » · triés par pertinence</div>
+
+      <div class="article-card">
+        <div>
+          <div class="article-title">Java 21 Virtual Threads with Project Loom — A Deep Dive</div>
+          <div class="article-meta"><span class="article-source">Baeldung</span><span>·</span><span>5 oct. 2026</span></div>
+          <div class="article-desc">Virtual threads in Java 21 allow millions of lightweight threads without the overhead of OS threads. Learn how Spring Boot 3.2 integrates them by default...</div>
+          <div class="article-tags">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Java</span>
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Spring Boot</span>
+          </div>
+        </div>
+        <div class="article-actions">
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+          <button class="btn btn-secondary btn-sm">🔖</button>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div>
+          <div class="article-title">Spring Boot 3.4 — What's New: Virtual Threads &amp; Observability</div>
+          <div class="article-meta"><span class="article-source">Spring Blog</span><span>·</span><span>Hier</span></div>
+          <div class="article-desc">Spring Boot 3.4 ships with improved virtual threads support via Project Loom, native compilation enhancements...</div>
+          <div class="article-tags">
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Spring Boot</span>
+            <span class="tag tag-auto"><span class="auto-icon">✦</span>Java</span>
+          </div>
+        </div>
+        <div class="article-actions">
+          <a class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Lire ↗</a>
+          <button class="btn btn-secondary btn-sm">🔖</button>
+        </div>
+      </div>
+
+      <div class="pagination">
+        <button class="pag-btn">←</button>
+        <button class="pag-btn on">1</button>
+        <button class="pag-btn">2</button>
+        <button class="pag-btn">3</button>
+        <button class="pag-btn">…</button>
+        <button class="pag-btn">7</button>
+        <button class="pag-btn">→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 8b. RECHERCHE — 0 RÉSULTAT ══════════ -->
+<section class="screen" id="search-empty">
+  <div class="screen-header">
+    <div class="screen-title">Recherche — 0 résultat</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-45</span>
+      <span class="screen-desc">Aucun article ne correspond à la requête · suggestions</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed</span>
+      <div class="nav-links">
+        <span class="nav-link" data-nav="feed-user">Mon fil</span>
+        <span class="nav-link" data-nav="saved">Sauvegardés</span>
+        <span class="nav-link active">Recherche</span>
+        <span class="nav-link" data-nav="profile">Mon profil</span>
+      </div>
+      <div class="nav-actions"><div class="avatar-sm">K</div></div>
+    </nav>
+
+    <div class="page-body">
+      <div class="search-bar">
+        <input class="search-input" value="langages fonctionnels haskell" readonly>
+        <button class="btn btn-primary">Rechercher</button>
+      </div>
+      <div class="results-meta" style="color:var(--danger)">0 résultat pour « langages fonctionnels haskell »</div>
+
+      <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <div class="empty-state-title">Aucun article ne correspond à cette recherche</div>
+        <div class="empty-state-desc">Vérifiez l'orthographe ou essayez des mots-clés plus généraux.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:16px">
+          <span class="tag-btn on" style="cursor:pointer">Java</span>
+          <span class="tag-btn on" style="cursor:pointer">DevOps</span>
+          <span class="tag-btn on" style="cursor:pointer">Architecture</span>
+          <span class="tag-btn on" style="cursor:pointer">Docker</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--fg-faint)">Suggestions populaires · cliquez pour lancer la recherche</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 9. ADMIN ARTICLES ══════════ -->
+<section class="screen" id="admin-articles">
+  <div class="screen-header">
+    <div class="screen-title">Admin — Articles</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-03</span><span class="us-chip">US-04</span><span class="us-chip">US-05</span><span class="us-chip">US-08</span><span class="us-chip">US-47</span>
+      <span class="screen-desc">CRUD articles · association de tags · pagination</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed <span style="font-weight:400;color:var(--fg-muted);font-size:12px">/ Admin</span></span>
+      <div class="nav-links">
+        <span class="nav-link active">Articles</span>
+        <span class="nav-link">Tags</span>
+        <span class="nav-link">Sources RSS</span>
+        <span class="nav-link">Monitoring</span>
+      </div>
+    </nav>
+
+    <div class="page-body">
+      <div class="table-wrap">
+        <div class="panel-bar">
+          <span class="panel-title">Articles <span style="font-weight:400;color:var(--fg-muted)">(247)</span></span>
+          <div style="display:flex;gap:8px">
+            <input class="form-input" placeholder="Rechercher…" style="padding:5px 10px;font-size:12px;width:180px" readonly>
+            <button class="btn btn-primary btn-sm">+ Nouvel article</button>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Titre</th>
+              <th>Source</th>
+              <th>Date</th>
+              <th>Tags</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="max-width:240px"><div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">How Kubernetes 1.32 Revolutionizes Workload Scheduling</div></td>
+              <td>The New Stack</td>
+              <td style="white-space:nowrap;color:var(--fg-muted)">02/10/2026</td>
+              <td><span class="tag tag-auto" style="margin-right:3px"><span class="auto-icon">✦</span>K8s</span><span class="tag tag-auto"><span class="auto-icon">✦</span>DevOps</span></td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">Modifier</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+            <tr>
+              <td style="max-width:240px"><div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Spring Boot 3.4 — What's New in the Framework</div></td>
+              <td>Spring Blog</td>
+              <td style="white-space:nowrap;color:var(--fg-muted)">01/10/2026</td>
+              <td><span class="tag tag-auto" style="margin-right:3px"><span class="auto-icon">✦</span>Spring</span><span class="tag tag-manual">Java</span></td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">Modifier</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+            <tr>
+              <td style="max-width:240px"><div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Docker Compose v2.30: Multi-Environment Deployments</div></td>
+              <td>Docker Blog</td>
+              <td style="white-space:nowrap;color:var(--fg-muted)">30/09/2026</td>
+              <td><span class="tag tag-auto"><span class="auto-icon">✦</span>Docker</span></td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">Modifier</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+            <tr>
+              <td style="max-width:240px"><div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">PostgreSQL 16 Full-Text Search Performance Tips</div></td>
+              <td>Cybertec Blog</td>
+              <td style="white-space:nowrap;color:var(--fg-muted)">28/09/2026</td>
+              <td><span class="tag tag-auto"><span class="auto-icon">✦</span>PostgreSQL</span><span class="tag tag-manual" style="margin-left:3px">Architecture</span></td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">Modifier</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="padding:10px 14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12px;color:var(--fg-muted)">Page 1 sur 13</span>
+          <div class="pagination" style="padding-top:0">
+            <button class="pag-btn">←</button>
+            <button class="pag-btn on">1</button>
+            <button class="pag-btn">2</button>
+            <button class="pag-btn">3</button>
+            <button class="pag-btn">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 10. ADMIN TAGS ══════════ -->
+<section class="screen" id="admin-tags">
+  <div class="screen-header">
+    <div class="screen-title">Admin — Tags &amp; règles de tagging</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-06</span><span class="us-chip">US-07</span><span class="us-chip">US-10</span><span class="us-chip">US-11</span><span class="us-chip">US-21</span><span class="us-chip">US-22</span><span class="us-chip">US-23</span>
+      <span class="screen-desc">CRUD tags · mots-clés de tagging automatique · affichage du nombre d'articles</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed <span style="font-weight:400;color:var(--fg-muted);font-size:12px">/ Admin</span></span>
+      <div class="nav-links">
+        <span class="nav-link">Articles</span>
+        <span class="nav-link active">Tags</span>
+        <span class="nav-link">Sources RSS</span>
+        <span class="nav-link">Monitoring</span>
+      </div>
+    </nav>
+
+    <div class="page-body">
+      <div class="table-wrap">
+        <div class="panel-bar">
+          <span class="panel-title">Tags <span style="font-weight:400;color:var(--fg-muted)">(12)</span></span>
+          <button class="btn btn-primary btn-sm">+ Nouveau tag</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Articles</th>
+              <th>Mots-clés de tagging auto <span style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(× = suppr. immédiate)</span></th>
+              <th>Actions <span style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(Modifier = renommer)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tag tag-manual">DevOps</span></td>
+              <td style="font-variant-numeric:tabular-nums">84</td>
+              <td>
+                <div class="keyword-list">
+                  <span class="kw-pill">docker<span class="kw-x">×</span></span>
+                  <span class="kw-pill">kubernetes<span class="kw-x">×</span></span>
+                  <span class="kw-pill">ci/cd<span class="kw-x">×</span></span>
+                  <span class="kw-pill">pipeline<span class="kw-x">×</span></span>
+                  <button class="btn btn-ghost btn-xs" style="padding:1px 6px">+ Ajouter</button>
+                </div>
+              </td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">Modifier</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-manual">Java</span></td>
+              <td style="font-variant-numeric:tabular-nums">62</td>
+              <td>
+                <div class="keyword-list">
+                  <span class="kw-pill">java<span class="kw-x">×</span></span>
+                  <span class="kw-pill">jvm<span class="kw-x">×</span></span>
+                  <span class="kw-pill">spring<span class="kw-x">×</span></span>
+                  <span class="kw-pill">maven<span class="kw-x">×</span></span>
+                  <button class="btn btn-ghost btn-xs" style="padding:1px 6px">+ Ajouter</button>
+                </div>
+              </td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">Modifier</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-manual">Architecture</span></td>
+              <td style="font-variant-numeric:tabular-nums">31</td>
+              <td>
+                <div class="keyword-list">
+                  <span style="font-size:11.5px;color:var(--fg-faint);font-style:italic">Aucun mot-clé configuré</span>
+                  <button class="btn btn-ghost btn-xs" style="padding:1px 6px">+ Ajouter</button>
+                </div>
+              </td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">Modifier</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-manual">PostgreSQL</span></td>
+              <td style="font-variant-numeric:tabular-nums">27</td>
+              <td>
+                <div class="keyword-list">
+                  <span class="kw-pill">postgresql<span class="kw-x">×</span></span>
+                  <span class="kw-pill">postgres<span class="kw-x">×</span></span>
+                  <span class="kw-pill">pgvector<span class="kw-x">×</span></span>
+                  <button class="btn btn-ghost btn-xs" style="padding:1px 6px">+ Ajouter</button>
+                </div>
+              </td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">Modifier</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="wf-note">× sur un mot-clé = suppression immédiate (PUT /api/tags/{id}/keywords), sans confirmation. Bouton "Modifier" = renommer le tag uniquement (nom). "Suppr." = supprimer le tag entier (demande une confirmation modale).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 11. ADMIN SOURCES RSS ══════════ -->
+<section class="screen" id="admin-sources">
+  <div class="screen-header">
+    <div class="screen-title">Admin — Sources RSS</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-12</span><span class="us-chip">US-13</span><span class="us-chip">US-14</span><span class="us-chip">US-15</span><span class="us-chip">US-19</span>
+      <span class="screen-desc">Ajout / activation / suppression de sources · déclenchement manuel d'un run</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed <span style="font-weight:400;color:var(--fg-muted);font-size:12px">/ Admin</span></span>
+      <div class="nav-links">
+        <span class="nav-link">Articles</span>
+        <span class="nav-link">Tags</span>
+        <span class="nav-link active">Sources RSS</span>
+        <span class="nav-link">Monitoring</span>
+      </div>
+    </nav>
+
+    <div class="page-body">
+      <div class="table-wrap">
+        <div class="panel-bar">
+          <span class="panel-title">Sources RSS <span style="font-weight:400;color:var(--fg-muted)">(6 actives / 7)</span></span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <!-- État normal -->
+            <button class="btn btn-secondary btn-sm">▶ Lancer un run</button>
+            <!-- État pendant le run (affiché ci-dessous pour comparaison wireframe) -->
+            <button class="btn btn-secondary btn-sm" disabled style="opacity:.6">
+              <span class="spinner" style="border-top-color:var(--fg-muted)"></span> Run en cours…
+            </button>
+            <button class="btn btn-primary btn-sm">+ Nouvelle source</button>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>URL du flux</th>
+              <th>Fréquence</th>
+              <th>Dernier run</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:500">The New Stack</td>
+              <td style="color:var(--fg-muted);font-size:12px">thenewstack.io/feed</td>
+              <td>1 h</td>
+              <td style="color:var(--fg-muted);font-size:12px">Il y a 23 min</td>
+              <td>
+                <div class="toggle-wrap">
+                  <div class="toggle-track on"><div class="toggle-thumb"></div></div>
+                  <span style="font-size:11.5px;color:var(--success)">Active</span>
+                </div>
+              </td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">▶</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:500">InfoQ</td>
+              <td style="color:var(--fg-muted);font-size:12px">infoq.com/feed</td>
+              <td>2 h</td>
+              <td style="color:var(--fg-muted);font-size:12px">Il y a 1 h</td>
+              <td>
+                <div class="toggle-wrap">
+                  <div class="toggle-track on"><div class="toggle-thumb"></div></div>
+                  <span style="font-size:11.5px;color:var(--success)">Active</span>
+                </div>
+              </td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">▶</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:500">Baeldung</td>
+              <td style="color:var(--fg-muted);font-size:12px">baeldung.com/feed</td>
+              <td>6 h</td>
+              <td style="color:var(--fg-muted);font-size:12px">Il y a 4 h</td>
+              <td>
+                <div class="toggle-wrap">
+                  <div class="toggle-track on"><div class="toggle-thumb"></div></div>
+                  <span style="font-size:11.5px;color:var(--success)">Active</span>
+                </div>
+              </td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs">▶</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:500">Martin Fowler</td>
+              <td style="color:var(--fg-muted);font-size:12px">martinfowler.com/feed.atom</td>
+              <td>12 h</td>
+              <td style="color:var(--fg-muted);font-size:12px">Hier 14 h</td>
+              <td>
+                <div class="toggle-wrap">
+                  <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                  <span style="font-size:11.5px;color:var(--fg-faint)">Inactive</span>
+                </div>
+              </td>
+              <td class="td-actions">
+                <button class="btn btn-secondary btn-xs" disabled>▶</button>
+                <button class="btn btn-danger-ghost btn-xs">Suppr.</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="wf-note">Les deux boutons "Lancer un run" sont affichés côte à côte ici pour illustration wireframe uniquement : seul l'état actif ou l'état chargement est visible à la fois. Pendant un run : bouton global et boutons ▶ individuels passent tous en disabled ; les sources inactives sont ignorées du run global.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 12. ADMIN MONITORING ══════════ -->
+<section class="screen" id="admin-monitoring">
+  <div class="screen-header">
+    <div class="screen-title">Admin — Monitoring scraping</div>
+    <div class="screen-pills">
+      <span class="us-chip">US-18</span><span class="us-chip">US-20</span>
+      <span class="screen-desc">Historique des runs · métriques par run · erreurs détaillées par source</span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <nav class="app-nav">
+      <span class="nav-brand">⚡ DevFeed <span style="font-weight:400;color:var(--fg-muted);font-size:12px">/ Admin</span></span>
+      <div class="nav-links">
+        <span class="nav-link">Articles</span>
+        <span class="nav-link">Tags</span>
+        <span class="nav-link">Sources RSS</span>
+        <span class="nav-link active">Monitoring</span>
+      </div>
+    </nav>
+
+    <div class="page-body">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--accent)">247</div>
+          <div class="stat-label">Articles total</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--success)">38</div>
+          <div class="stat-label">Ingérés (24 h)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--fg-muted)">12</div>
+          <div class="stat-label">Doublons ignorés</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--danger)">2</div>
+          <div class="stat-label">Erreurs (24 h)</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="panel-bar">
+          <span class="panel-title">Historique des runs</span>
+        </div>
+        <table class="run-table">
+          <thead>
+            <tr>
+              <th>Date / heure</th>
+              <th>Durée</th>
+              <th>Articles ingérés</th>
+              <th>Doublons</th>
+              <th>Erreurs</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="white-space:nowrap;font-size:12px">02/10/2026 14:00</td>
+              <td>12 s</td>
+              <td style="color:var(--success);font-weight:600">+8</td>
+              <td>3</td>
+              <td>0</td>
+              <td><span class="badge badge-success">OK</span></td>
+            </tr>
+            <tr>
+              <td style="white-space:nowrap;font-size:12px">02/10/2026 13:00</td>
+              <td>15 s</td>
+              <td style="color:var(--success);font-weight:600">+11</td>
+              <td>2</td>
+              <td>0</td>
+              <td><span class="badge badge-success">OK</span></td>
+            </tr>
+            <tr>
+              <td style="white-space:nowrap;font-size:12px">02/10/2026 12:00</td>
+              <td>9 s</td>
+              <td style="color:var(--success);font-weight:600">+4</td>
+              <td>5</td>
+              <td>1</td>
+              <td><span class="badge badge-warning">Partiel</span></td>
+            </tr>
+            <tr>
+              <td colspan="6" style="padding:0 12px 10px">
+                <details>
+                  <summary style="font-size:12px;cursor:pointer;color:var(--warning);padding:6px 0">▶ Détail de l'erreur (source : Martin Fowler)</summary>
+                  <div class="td-err" style="margin-top:4px;padding:8px 10px;background:var(--danger-light);border-radius:4px">
+                    java.net.SocketTimeoutException: Read timed out after 5000ms — martinfowler.com/feed.atom
+                  </div>
+                </details>
+              </td>
+            </tr>
+            <tr>
+              <td style="white-space:nowrap;font-size:12px">02/10/2026 11:00</td>
+              <td>13 s</td>
+              <td style="color:var(--success);font-weight:600">+6</td>
+              <td>1</td>
+              <td>0</td>
+              <td><span class="badge badge-success">OK</span></td>
+            </tr>
+            <tr>
+              <td style="white-space:nowrap;font-size:12px">02/10/2026 10:00</td>
+              <td>—</td>
+              <td>0</td>
+              <td>0</td>
+              <td>3</td>
+              <td><span class="badge badge-danger">Échec</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+function navigate(target) {
+  document.querySelectorAll('.screen-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const sidebarBtn = document.querySelector(`.screen-btn[data-target="${target}"]`);
+  if (sidebarBtn) sidebarBtn.classList.add('active');
+  const screen = document.getElementById(target);
+  if (screen) screen.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('.screen-btn[data-target]').forEach(btn => {
+  btn.addEventListener('click', () => navigate(btn.dataset.target));
+});
+
+document.querySelectorAll('[data-nav]').forEach(el => {
+  el.addEventListener('click', () => navigate(el.dataset.nav));
+});
+</script>
+
+</body></html>
