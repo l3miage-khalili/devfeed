@@ -1,0 +1,73 @@
+# Initiative DevFeed — Backlog des épics
+# Table order = build order (phases 1 → 8)
+
+[[epic]]
+id = 1
+slug = "epic-crud-ci"
+title = "CRUD articles + tags manuels + CI/CD + Docker"
+description = "Un administrateur crée, modifie et supprime des articles et des tags via l'API ; le pipeline CI GitHub Actions est vert ; les images Docker multi-stage sont construites."
+covers = ["CAP-1"]
+okrs = ["OKR-1", "OKR-2", "OKR-4"]
+
+[[epic]]
+id = 2
+slug = "epic-rss-monitoring"
+title = "Ingestion RSS + déduplication + monitoring"
+description = "Le système ingère des flux RSS automatiquement, déduplique les articles par URL, et expose les métriques dans un dashboard Prometheus/Grafana."
+covers = ["CAP-2"]
+okrs = ["OKR-1", "OKR-4"]
+after = [{ epic = 1, needs = "API articles opérationnelle pour l'ingestion" }]
+
+[[epic]]
+id = 3
+slug = "epic-tagging-auto"
+title = "Tagging automatique par mots-clés"
+description = "Le système assigne automatiquement des tags aux articles ingérés en comparant leur titre et description aux mots-clés configurés sur chaque tag."
+covers = ["CAP-3"]
+okrs = ["OKR-1", "OKR-4"]
+after = [{ epic = 2, needs = "pipeline d'ingestion RSS opérationnel" }]
+
+[[epic]]
+id = 4
+slug = "epic-auth-profils"
+title = "Auth JWT + profils + favoris"
+description = "Un visiteur s'inscrit et se connecte ; un utilisateur connecté consulte et modifie son profil, change son mot de passe, et gère ses tags favoris."
+covers = ["CAP-4"]
+okrs = ["OKR-1", "OKR-4"]
+after = [{ epic = 1, needs = "structure articles et tags en base" }]
+
+[[epic]]
+id = 5
+slug = "epic-scoring-interactions"
+title = "Scoring + interactions + cold start"
+description = "Un utilisateur connecté voit un fil trié par score personnalisé ; ses interactions (READ, SAVED, NOT_INTERESTED) alimentent le scoring ; les nouveaux utilisateurs voient le cold start."
+covers = ["CAP-5"]
+okrs = ["OKR-1", "OKR-4", "OKR-5"]
+after = [{ epic = 4, needs = "authentification et favoris opérationnels" }]
+
+[[epic]]
+id = 6
+slug = "epic-cache-search"
+title = "Cache Redis + pagination + full-text search"
+description = "Les scores du fil sont mis en cache dans Redis (TTL 1 h) ; la recherche full-text sur titre et description fonctionne via tsvector PostgreSQL ; la pagination offset+limit est opérationnelle."
+covers = ["CAP-6"]
+okrs = ["OKR-1", "OKR-4"]
+after = [{ epic = 5, needs = "scoring et interactions opérationnels" }]
+
+[[epic]]
+id = 7
+slug = "epic-deploiement-prod"
+title = "Déploiement production + IaC Terraform"
+description = "L'application est déployée sur Render ou Railway via Terraform, accessible sur une URL stable HTTPS avec pipeline CD automatique sur merge main."
+covers = ["CAP-7"]
+okrs = ["OKR-3", "OKR-4"]
+after = [{ epic = 6, needs = "toutes les fonctionnalités core stables" }]
+
+[[epic]]
+id = 8
+slug = "epic-ia-mcp"
+title = "Résumé IA + tagging IA + explication reco + connecteur MCP"
+description = "Un utilisateur obtient un résumé IA d'un article, une explication de pourquoi il lui est recommandé, et un connecteur MCP expose le fil et la recherche aux agents IA."
+covers = ["CAP-8"]
+okrs = ["OKR-1", "OKR-4", "OKR-5"]
+after = [{ epic = 7, needs = "déploiement prod stable pour les appels Claude API" }]
