@@ -89,8 +89,25 @@ Pendant un run, tous les boutons ▶ (global + individuels) sont `disabled`. Le 
 
 ### 10. Monitoring : détail d'erreur par source par run
 
-L'accordéon dans Monitoring affiche le message d'exception complet d'une source spécifique dans un run.  
-→ Table `scraping_run_error` (ou jsonb dans `scraping_run`) portant `sourceId`, `errorMessage`, `stackTrace`.
+L'accordéon dans Monitoring affiche le message d'exception complet d'une source spécifique dans un run.
+
+La relation `rss_source` ↔ `scraping_run` est **Many-to-Many** (un run global traite N sources, une source apparaît dans N runs). Deux designs sont envisageables — à trancher :
+
+**Design A — un seul enregistrement par run global, métriques par source dans une entité associative :**
+```
+scraping_run        (id, startedAt, endedAt, totalArticles, totalDuplicates, totalErrors, status, isRunning)
+scraping_run_source (id, run_id, source_id, articlesIngested, duplicatesIgnored, durationMs, status,
+                     error_messages TEXT[])   ← colonne PostgreSQL array, List<String> en Java
+```
+`error_messages` stocke la liste des messages d'erreur de la source pour ce run. Préférer `List<String>` (et non `Set<String>`) : `Set` déduplique, ce qui masque les erreurs répétées (ex. 50 timeouts = 1 seule entrée).  
+Mapping JPA : `@JdbcTypeCode(SqlTypes.ARRAY) @Column(columnDefinition = "text[]")`.
+
+**Design B — un enregistrement par source par run (plus simple) :**
+```
+scraping_run (id, source_id NOT NULL, startedAt, endedAt, articlesIngested, duplicatesIgnored,
+              error_messages TEXT[], status)
+```
+Un "lancer un run global" crée N enregistrements (un par source active). L'UI agrège par fenêtre temporelle pour afficher une "session". Pas de Many-to-Many.
 
 ### 11. Recherche : pagination classique + 0 résultat explicite
 
@@ -123,10 +140,10 @@ Ces entités sont le point de départ de ton modélisation — à toi de les aff
 | `article` | titre, url (unique), description, source, publishedAt, `savesCount`, `readsCount`, `aiSummary`, `aiSummaryGeneratedAt` |
 | `tag` | nom (unique insensible casse), description |
 | `article_tag` | jointure article ↔ tag + `origine` (MANUAL/AUTO/AI) |
-| `tag_keyword` | mot-clé → tag (1 mot-clé peut pointer vers N tags) |
+| `tag_keyword` | règles de tagging automatique : un mot-clé déclenche l'assignation d'un tag à l'ingestion (US-21–24). Ex : `(devops_id, 'kubernetes')`, `(java_id, 'spring')`. Un même mot-clé peut pointer vers N tags. Consulté par le job de scraping sur titre + description de chaque article ingéré. |
 | `rss_source` | nom, url (unique), fréquence, actif, dernierRunAt |
-| `scraping_run` | sourceId ou global, startedAt, endedAt, articlesIngested, duplicatesIgnored, errorsCount, `isRunning` |
-| `scraping_run_error` | runId, sourceId, errorMessage |
+| `scraping_run` | startedAt, endedAt, totalArticles, totalDuplicates, totalErrors, status, isRunning |
+| `scraping_run_source` | entité associative Many-to-Many run ↔ source, porte les métriques par source + `error_messages TEXT[]` (Design A) — ou fusionnée avec `scraping_run` si Design B |
 | `utilisateur` | nom d'affichage, email (unique), passwordHash, rôle (USER/ADMIN), createdAt |
 | `user_favorite_tag` | userId ↔ tagId (unique par paire) |
 | `user_interaction` | userId, articleId, `type` (READ/SAVED/NOT_INTERESTED), createdAt, unique sur (userId, articleId, type) |
@@ -168,7 +185,10 @@ GET  /api/users/me/saved          # articles sauvegardés (paginés)
 POST /api/users/me/saved/{articleId}
 DELETE /api/users/me/saved/{articleId}
 
-POST /api/interactions            # READ / NOT_INTERESTED
+POST /api/users/me/interactions   # READ / NOT_INTERESTED — aligné sous /users/me/ comme saved et favorite-tags
+                                  # body : { articleId, type: "READ"|"NOT_INTERESTED" }
+                                  # NB : SAVED n'est PAS envoyé ici — il passe par POST /users/me/saved/{articleId}
+                                  # (saved a une liste consultable paginée, les autres interactions n'en ont pas)
 
 GET  /api/articles/search         # full-text search paginé
 

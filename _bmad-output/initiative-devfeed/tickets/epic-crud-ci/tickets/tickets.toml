@@ -1,0 +1,32 @@
+# Épic CRUD articles + tags + CI — Stories
+# Ordre de build : S1 (backend) → S2 (frontend)
+
+[[entry]]
+id = 1
+type = "story"
+title = "API CRUD articles + tags + CI"
+description = "Un admin peut créer, modifier et supprimer des articles et des tags via l'API ; le pipeline CI est vert sur GitHub ; openapi.yaml est présent à la racine."
+verify = "POST /api/articles → 201 avec ArticleFeedDto ; DELETE /api/tags/{id} → 204 ; CI pipeline vert sur GitHub ; openapi.yaml présent."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-07", "E01-REQ-08", "E01-REQ-09", "E01-REQ-10", "E01-REQ-11", "E01-REQ-12", "E01-REQ-13", "E01-REQ-14", "E01-REQ-16"]
+okrs = ["OKR-1", "OKR-2", "OKR-4"]
+invariants = ["INV-1", "INV-3", "INV-4", "INV-5"]
+context = ["_bmad-output/architecture-devfeed.md"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Interface admin Angular articles + tags"
+description = "Un admin gère ses articles et tags via l'interface web Angular générée depuis openapi.yaml ; le Dockerfile frontend de production est opérationnel."
+verify = "Via http://localhost:4200/admin/articles, l'admin crée un article, le voit dans la liste paginée, le modifie et le supprime ; idem pour les tags sur /admin/tags."
+covers = ["E01-REQ-15", "E01-REQ-17", "E01-REQ-18", "E01-REQ-19"]
+okrs = ["OKR-1", "OKR-4"]
+invariants = ["INV-5"]
+context = ["_bmad-output/architecture-devfeed.md"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
