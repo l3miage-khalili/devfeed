@@ -64,10 +64,16 @@ context:
 
 ## Code Map
 
-- `backend/pom.xml` -- Boot 4.1.1 ; springdoc 2.8.6 vise Boot 3 → 3.1.1 (bâti sur Boot 4.1.0). Manquent `spring-boot-testcontainers`, `testcontainers-postgresql`, `testcontainers-junit-jupiter` (2.0.5, gérés par le BOM), failsafe (configuré dans le parent, à déclarer) et JaCoCo 0.8.16.
-- `backend/src/main/java/fr/devfeed/backend/` -- package racine ; seule la classe main existe.
+**Structure de packages (architecture Winston, 2026-12-29) :**
+- `fr/devfeed/backend/api/` -- adaptateur HTTP : interfaces `*Endpoint`, `*Request`, `*Response` — ne contient jamais de logique métier
+- `fr/devfeed/backend/server/` -- domaine : `*Controller` (implémente `*Endpoint`), `*Service`, `*Repository`, `*` (entités `@Entity`), `*Mapper`, `*Exception` — ne dépend jamais de `api.*`
+- `fr/devfeed/backend/server/common/` -- `ErrorHandler` (`@RestControllerAdvice`), `PagedResponse`, config sécurité, tests ArchUnit
+
+**Fichiers existants :**
+- `backend/pom.xml` -- Boot 4.1.1 ; springdoc 2.8.6 vise Boot 3 → 3.1.1. Manquent `spring-boot-testcontainers`, `testcontainers-postgresql`, `testcontainers-junit-jupiter` (2.0.5, gérés par le BOM), failsafe, JaCoCo 0.8.16, MapStruct 1.6.x.
+- `backend/src/main/java/fr/devfeed/backend/DevfeedBackendApplication.java` -- seul fichier Java ; à préserver tel quel.
 - `backend/src/main/resources/application.yml` -- `ddl-auto: validate`, JSON `non_null` ; à préserver.
-- `backend/src/test/.../DevfeedBackendApplicationTests.java` -- exige une base, donc échoue sous `mvn test` ; à convertir en IT.
+- `backend/src/test/.../DevfeedBackendApplicationTests.java` -- exige une base, donc échoue sous `mvn test` ; à déplacer en `*IT.java`.
 - `backend/Dockerfile` -- multi-stage, JRE, non-root : couvre E01-REQ-14, à vérifier sans réécrire.
 - `docker-compose.yml` -- healthcheck sur `/actuator/health` ; Prometheus lit `/actuator/prometheus`.
 - `README.md` -- badge `ci-backend.yml` avec `GITHUB_USERNAME` à remplacer par `l3miage-khalili`.
@@ -76,17 +82,17 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/pom.xml` -- dépendances et plugins ci-dessus ; JaCoCo cumule unitaires et IT, rapport XML ; version de `sonar-maven-plugin` fixée -- socle
-- [ ] `backend/src/main/resources/db/migration/V1__init_articles_tags.sql` -- quatre tables et index -- INV-4
-- [ ] `backend/src/main/java/fr/devfeed/backend/common/` -- enveloppe d'erreur, `@RestControllerAdvice`, page générique, sécurité, slash encodé -- transversal
-- [ ] `backend/src/main/java/fr/devfeed/backend/articles/` -- création et lecture sans tags, de bout en bout (tracer bullet) -- E01-REQ-01, 04
-- [ ] `backend/src/main/java/fr/devfeed/backend/tags/` -- tags, mots-clés, entité `ArticleTag` -- E01-REQ-07 à 13
-- [ ] `backend/src/main/java/fr/devfeed/backend/articles/` -- `tagIds`, liste et filtres, modification, suppression -- E01-REQ-01, 02, 03, 05, 06
-- [ ] `openapi.yaml` -- endpoints de cette story, `operationId` explicites, erreurs -- INV-5
-- [ ] `backend/src/test/java/fr/devfeed/backend/` -- tests unitaires Mockito des services ; `*IT` Testcontainers couvrant chaque ligne de la matrice ; IT comparant chemins et méthodes d'`openapi.yaml` aux routes réelles
-- [ ] `.github/workflows/ci-backend.yml` -- sur toute PR et push `main` : `./mvnw verify`, rapport JaCoCo en artefact, build de l'image ; permissions en lecture seule -- E01-REQ-16
+- [ ] `backend/pom.xml` -- springdoc 3.1.1, Testcontainers BOM + modules postgresql/junit-jupiter, failsafe, JaCoCo 0.8.16 (rapport XML), MapStruct 1.6.x, `sonar-maven-plugin` fixé -- socle
+- [ ] `backend/src/main/resources/db/migration/V1__init_articles_tags.sql` -- tables `article` (sans FK rss_source), `tag`, `article_tag`, `tag_keyword` et leurs index -- INV-4
+- [ ] `backend/src/main/java/fr/devfeed/backend/server/common/` -- `ErrorResponse`, `ErrorHandler` (`@RestControllerAdvice`), `PagedResponse<T>`, `SecurityConfig` (ouvre `/api/**`, health, swagger, prometheus ; désactive CSRF), `StrictHttpFirewall` autorisant `%2F` -- transversal
+- [ ] `backend/src/main/java/fr/devfeed/backend/api/articles/` + `backend/src/main/java/fr/devfeed/backend/server/articles/` -- tracer bullet : `ArticleEndpoint`, `ArticleController`, `ArticleService`, `Article` (@Entity), `ArticleRepository`, `ArticleMapper`, `CreateArticleRequest`, `ArticleFeedResponse` — création et GET/{id} sans tags -- E01-REQ-01, 04
+- [ ] `backend/src/main/java/fr/devfeed/backend/api/tags/` + `backend/src/main/java/fr/devfeed/backend/server/tags/` -- `TagEndpoint`, `TagController`, `TagService`, `Tag`, `TagKeyword`, `ArticleTag` (@Entity), `TagRepository`, `TagKeywordRepository`, `TagMapper`, requêtes/réponses -- E01-REQ-07 à 13
+- [ ] `backend/src/main/java/fr/devfeed/backend/server/articles/` (complétion) -- `tagIds` sur création/modification, liste paginée avec filtres `q` et `tags`, suppression -- E01-REQ-01, 02, 03, 05, 06
+- [ ] `openapi.yaml` -- à la racine ; tous les endpoints de cette story, `operationId` explicites, schémas `ArticleFeedResponse`/`TagResponse`/`PagedArticleResponse`, codes d'erreur -- INV-5
+- [ ] `backend/src/test/java/fr/devfeed/backend/` -- tests unitaires Mockito des services (`*Test.java`) ; `*IT.java` Testcontainers couvrant chaque ligne de la matrice I/O ; test ArchUnit vérifiant que `server.*` n'importe pas `api.*` ; IT comparant routes réelles à `openapi.yaml` -- OKR-1, INV-5
+- [ ] `.github/workflows/ci-backend.yml` -- sur toute PR et push `main` : `./mvnw verify`, rapport JaCoCo en artefact, `docker build` de l'image ; permissions `contents: read` -- E01-REQ-16
 - [ ] `.env.example` -- ligne `SONAR_TOKEN=` vide et commentée -- INV-1
-- [ ] `README.md` -- badge backend ; procédure d'analyse SonarQube locale (démarrer le service, créer le jeton, l'exporter depuis `.env` car Maven ne lit pas ce fichier, `./mvnw verify sonar:sonar`) -- OKR-2
+- [ ] `README.md` -- badge backend (`l3miage-khalili`) ; procédure SonarQube locale (`docker compose up -d sonarqube`, créer le jeton, `export SONAR_TOKEN=...`, `./mvnw verify sonar:sonar`) -- OKR-2
 
 **Acceptance Criteria:**
 - E01-REQ-14: WHEN `docker build` est lancé sur `backend/`, the system shall produire une image dont le conteneur démarre avec PostgreSQL et Redis.
@@ -97,6 +103,8 @@ context:
 ## Implementation Notes
 
 ## Plan Change Log
+
+- 2026-12-29 : structure de packages mise à jour suite à la révision d'architecture de Winston — `api/` (adaptateur HTTP) et `server/` (domaine) remplacent le package plat ; MapStruct ajouté comme dépendance. Tâches alignées sur la nouvelle structure.
 
 ## Review Triage Log
 

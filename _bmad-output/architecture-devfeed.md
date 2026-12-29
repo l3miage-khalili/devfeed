@@ -327,17 +327,91 @@ Configuré via variable d'environnement `ANTHROPIC_MODEL` — pas hardcodé dans
 
 ```
 DevFeed/
-├── backend/                        # Spring Boot
+├── backend/                        # Spring Boot — un seul module Maven, un seul fat JAR
 │   ├── src/main/java/fr/devfeed/
-│   │   ├── auth/                   # JWT, SecurityConfig, UserPrincipal
-│   │   ├── articles/               # ArticleController, ArticleService, ArticleRepository
-│   │   ├── tags/                   # TagController, TagService, TagRepository, TagKeywordRepository
-│   │   ├── sources/                # SourceController, ScrapingService, RssParser, ScrapingJob
-│   │   ├── feed/                   # FeedController, FeedService, ScoringService
-│   │   ├── interactions/           # InteractionController, InteractionService
-│   │   ├── ai/                     # AiService, ClaudeClient, SummaryCache
-│   │   ├── mcp/                    # McpServer, McpAuthFilter
-│   │   └── common/                 # ErrorHandler, PagedResponse, ApiResponse
+│   │   ├── api/                    # Adaptateur HTTP (requests, responses, endpoints, errors)
+│   │   │   ├── articles/
+│   │   │   │   ├── endpoints/      # ArticleEndpoint (interface + annotations OpenAPI)
+│   │   │   │   ├── requests/       # CreateArticleRequest, UpdateArticleRequest (@Builder)
+│   │   │   │   ├── responses/      # ArticleResponse, ArticleFeedResponse (@Builder)
+│   │   │   │   └── errors/         # ArticleErrorResponse
+│   │   │   ├── tags/
+│   │   │   │   ├── endpoints/      # TagEndpoint
+│   │   │   │   ├── requests/       # CreateTagRequest, AddKeywordsRequest
+│   │   │   │   └── responses/      # TagResponse
+│   │   │   ├── auth/
+│   │   │   │   ├── endpoints/      # AuthEndpoint
+│   │   │   │   ├── requests/       # RegisterRequest, LoginRequest
+│   │   │   │   └── responses/      # AuthResponse, UserResponse
+│   │   │   ├── feed/
+│   │   │   │   ├── endpoints/      # FeedEndpoint
+│   │   │   │   └── responses/      # FeedResponse, ArticleFeedResponse
+│   │   │   ├── sources/
+│   │   │   │   ├── endpoints/      # SourceEndpoint, ScrapingEndpoint
+│   │   │   │   ├── requests/       # CreateSourceRequest, PatchSourceRequest
+│   │   │   │   └── responses/      # SourceResponse, ScrapingRunResponse
+│   │   │   ├── interactions/
+│   │   │   │   ├── endpoints/      # InteractionEndpoint
+│   │   │   │   └── requests/       # CreateInteractionRequest
+│   │   │   ├── ai/
+│   │   │   │   ├── endpoints/      # AiEndpoint
+│   │   │   │   └── responses/      # SummaryResponse, ExplanationResponse
+│   │   │   └── mcp/
+│   │   │       ├── endpoints/      # McpEndpoint
+│   │   │       └── responses/      # McpArticleResponse
+│   │   ├── server/                 # Domaine — ne dépend jamais de api.*
+│   │   │   ├── articles/
+│   │   │   │   ├── controllers/    # ArticleController (@RestController implements ArticleEndpoint)
+│   │   │   │   ├── services/       # ArticleService (@Service)
+│   │   │   │   ├── repositories/   # ArticleRepository (@Repository)
+│   │   │   │   ├── models/         # Article (@Entity)
+│   │   │   │   ├── mappers/        # ArticleMapper (MapStruct)
+│   │   │   │   └── exceptions/     # ArticleNotFoundException
+│   │   │   ├── tags/
+│   │   │   │   ├── controllers/    # TagController
+│   │   │   │   ├── services/       # TagService
+│   │   │   │   ├── repositories/   # TagRepository, TagKeywordRepository
+│   │   │   │   ├── models/         # Tag, TagKeyword (@Entity)
+│   │   │   │   ├── mappers/        # TagMapper
+│   │   │   │   └── exceptions/     # TagNotFoundException
+│   │   │   ├── auth/
+│   │   │   │   ├── controllers/    # AuthController
+│   │   │   │   ├── services/       # AuthService, JwtService
+│   │   │   │   ├── repositories/   # UtilisateurRepository
+│   │   │   │   ├── models/         # Utilisateur (@Entity), UserPrincipal
+│   │   │   │   ├── mappers/        # UserMapper
+│   │   │   │   └── config/         # SecurityConfig, JwtAuthFilter
+│   │   │   ├── feed/
+│   │   │   │   ├── controllers/    # FeedController
+│   │   │   │   ├── services/       # FeedService, ScoringService
+│   │   │   │   └── mappers/        # FeedMapper
+│   │   │   ├── sources/
+│   │   │   │   ├── controllers/    # SourceController, ScrapingController
+│   │   │   │   ├── services/       # SourceService, ScrapingService, RssParser
+│   │   │   │   ├── repositories/   # RssSourceRepository, ScrapingRunRepository
+│   │   │   │   ├── models/         # RssSource, ScrapingRun, ScrapingRunSource (@Entity)
+│   │   │   │   ├── mappers/        # SourceMapper, ScrapingRunMapper
+│   │   │   │   ├── schedulers/     # ScrapingJob (@Scheduled)
+│   │   │   │   └── exceptions/     # SourceNotFoundException, ScrapingException
+│   │   │   ├── interactions/
+│   │   │   │   ├── controllers/    # InteractionController
+│   │   │   │   ├── services/       # InteractionService
+│   │   │   │   ├── repositories/   # UserInteractionRepository, UserFavoriteTagRepository
+│   │   │   │   ├── models/         # UserInteraction, UserFavoriteTag (@Entity)
+│   │   │   │   ├── enums/          # InteractionType (READ, SAVED, NOT_INTERESTED)
+│   │   │   │   └── mappers/        # InteractionMapper
+│   │   │   ├── ai/
+│   │   │   │   ├── controllers/    # AiController
+│   │   │   │   ├── services/       # AiService, SummaryService, ExplanationService
+│   │   │   │   ├── mappers/        # AiMapper
+│   │   │   │   └── config/         # ClaudeClientConfig
+│   │   │   ├── mcp/
+│   │   │   │   ├── controllers/    # McpController
+│   │   │   │   ├── services/       # McpService
+│   │   │   │   ├── repositories/   # ApiTokenRepository
+│   │   │   │   ├── models/         # ApiToken (@Entity)
+│   │   │   │   └── config/         # McpAuthFilter
+│   │   │   └── common/             # ErrorHandler, PagedResponse, ApiResponse, ArchUnit tests
 │   ├── src/main/resources/
 │   │   ├── db/migration/           # Flyway V1__*.sql, V2__*.sql, …
 │   │   ├── application.yml
