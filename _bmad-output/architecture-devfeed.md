@@ -58,7 +58,7 @@ Pas de parent `arch-enterprise`. Pas d'initiative multi-équipe.
 |---|---|
 | INV-1 | Aucun secret versionné — variables d'environnement uniquement ; `.env` non commité, `.env.example` versionné |
 | INV-2 | JWT stocké exclusivement dans un cookie `httpOnly` ; jamais dans le body, jamais dans `localStorage` |
-| INV-3 | URL d'article unique en base — toute tentative d'insertion d'une URL existante est rejetée silencieusement (doublon ignoré) |
+| INV-3 | URL d'article unique en base — toute tentative d'insertion d'une URL existante est rejetée par un `409 Conflict` (doublon ignoré côté scraping, `409` retourné sur `POST /api/articles` manuel) |
 | INV-4 | Flyway gère tous les changements de schéma — `spring.jpa.hibernate.ddl-auto=validate` ou `none` en prod |
 | INV-5 | La spec OpenAPI 3.0 est la seule source de vérité pour le client HTTP Angular — elle doit être complète, cohérente, et génère le client via `openapi-generator` |
 
@@ -328,7 +328,7 @@ Configuré via variable d'environnement `ANTHROPIC_MODEL` — pas hardcodé dans
 ```
 DevFeed/
 ├── backend/                        # Spring Boot
-│   ├── src/main/java/com/devfeed/
+│   ├── src/main/java/fr/devfeed/
 │   │   ├── auth/                   # JWT, SecurityConfig, UserPrincipal
 │   │   ├── articles/               # ArticleController, ArticleService, ArticleRepository
 │   │   ├── tags/                   # TagController, TagService, TagRepository, TagKeywordRepository
@@ -358,7 +358,7 @@ DevFeed/
 │   ├── variables.tf
 │   └── outputs.tf
 ├── .github/workflows/
-│   ├── ci.yml                      # Test + SonarQube sur PR
+│   ├── ci-backend.yml              # Test + SonarQube sur PR
 │   └── cd.yml                      # Build + push GHCR + deploy sur merge main
 ├── docker-compose.yml              # Backend + Frontend + PostgreSQL + Redis + Prometheus + Grafana
 ├── docker-compose.override.yml     # Overrides dev (ports exposés, volumes)
@@ -424,7 +424,7 @@ CREATE TABLE article (
     saves_count               INT           NOT NULL DEFAULT 0,
     ai_summary                TEXT,
     ai_summary_generated_at   TIMESTAMPTZ,
-    rss_source_id             BIGINT        REFERENCES rss_source(id) ON DELETE SET NULL,
+    rss_source_id             BIGINT,       -- FK ajoutée en V2 (rss_source créée en V2)
     search_vector             TSVECTOR GENERATED ALWAYS AS (
         to_tsvector('english',
             coalesce(titre, '') || ' ' || coalesce(description, ''))
@@ -510,6 +510,11 @@ CREATE TABLE rss_source (
 );
 
 CREATE UNIQUE INDEX idx_rss_source_url ON rss_source(url);
+
+-- Rattachement de la FK article → rss_source (rss_source créée dans cette migration)
+ALTER TABLE article
+    ADD CONSTRAINT fk_article_rss_source
+    FOREIGN KEY (rss_source_id) REFERENCES rss_source(id) ON DELETE SET NULL;
 ```
 
 #### `scraping_run`
@@ -626,8 +631,8 @@ CREATE UNIQUE INDEX idx_api_token_token ON api_token(token);
 
 | Fichier | Contenu |
 |---|---|
-| `V1__init_articles_tags.sql` | `article`, `tag`, `article_tag`, `tag_keyword` |
-| `V2__init_sources_scraping.sql` | `rss_source`, `scraping_run`, `scraping_run_source` |
+| `V1__init_articles_tags.sql` | `article` (sans FK `rss_source_id`), `tag`, `article_tag`, `tag_keyword` |
+| `V2__init_sources_scraping.sql` | `rss_source`, `scraping_run`, `scraping_run_source` + `ALTER TABLE article ADD CONSTRAINT fk_article_rss_source` |
 | `V3__init_utilisateurs_interactions.sql` | `utilisateur`, `user_favorite_tag`, `user_interaction` |
 | `V4__init_api_tokens.sql` | `api_token` (Phase 8) |
 
@@ -655,10 +660,11 @@ CREATE UNIQUE INDEX idx_api_token_token ON api_token(token);
 TagDto:
   type: object
   properties:
-    id:          { type: integer, format: int64 }
-    nom:         { type: string }
-    origine:     { type: string, enum: [MANUAL, AUTO, AI], nullable: true }
+    id:           { type: integer, format: int64 }
+    nom:          { type: string }
+    origine:      { type: string, enum: [MANUAL, AUTO, AI], nullable: true }
     articleCount: { type: integer, nullable: true }
+    keywords:     { type: array, items: { type: string }, nullable: true }
 
 ArticleFeedDto:
   type: object
